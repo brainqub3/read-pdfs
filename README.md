@@ -16,14 +16,50 @@ into context.
 
 Token cost then scales with *what you look at*, not with the size of the PDF.
 
+## Repository layout
+
+The skill lives under `.claude/skills/read-pdfs/` so it is discovered as a
+project-scoped skill:
+
+```
+read-pdfs/                              # repo root
+├── README.md
+├── LICENSE
+└── .claude/
+    └── skills/
+        └── read-pdfs/
+            ├── SKILL.md                # skill instructions + frontmatter
+            ├── requirements.txt
+            ├── scripts/
+            │   ├── pdf_to_markdown.py  # PDF -> Markdown workspace + placeholders
+            │   └── render_page.py      # render specific page(s) to PNG on demand
+            ├── references/
+            │   ├── placeholders.md     # placeholder/token format + figure index
+            │   └── conversion-internals.md
+            └── evals/
+                ├── evals.json          # test scenarios
+                └── fixtures/           # runnable sample.pdf (+ generator)
+```
+
 ## Install
 
-This is a Skill: place this folder where your Claude environment discovers skills
-(e.g. `~/.claude/skills/read-pdfs`, or a plugin's `skills/` directory), then
-install the Python dependencies:
+Make Claude discover the skill in either scope:
+
+- **Project scope** — open this repo (or any project that contains this
+  `.claude/` folder) in Claude Code; skills under `.claude/skills/` are
+  auto-discovered.
+- **Global scope** — copy the skill folder into your user skills directory:
+
+  ```bash
+  # macOS / Linux
+  cp -r .claude/skills/read-pdfs ~/.claude/skills/
+  # Windows: copy .claude\skills\read-pdfs into C:\Users\<you>\.claude\skills\
+  ```
+
+Then install the Python dependencies:
 
 ```bash
-pip install -r requirements.txt
+pip install -r .claude/skills/read-pdfs/requirements.txt
 ```
 
 ## Use
@@ -33,28 +69,12 @@ the scripts directly:
 
 ```bash
 # 1. Convert a PDF into a workspace folder (report/ next to the PDF)
-python scripts/pdf_to_markdown.py path/to/report.pdf
+python .claude/skills/read-pdfs/scripts/pdf_to_markdown.py path/to/report.pdf
 
 # 2. Read report/report.md (text + figure index + placeholders)
 
 # 3. Render a page only when you must see a visual, then open the PNG
-python scripts/render_page.py path/to/report 4
-```
-
-## Layout
-
-```
-read-pdfs/
-├── SKILL.md                      # skill instructions + frontmatter
-├── requirements.txt
-├── scripts/
-│   ├── pdf_to_markdown.py        # PDF -> Markdown workspace with placeholders
-│   └── render_page.py            # render specific page(s) to PNG on demand
-├── references/
-│   ├── placeholders.md           # placeholder/token format + figure index
-│   └── conversion-internals.md   # heuristics, tuning, DPI, OCR, troubleshooting
-└── evals/
-    └── evals.json                # test scenarios
+python .claude/skills/read-pdfs/scripts/render_page.py path/to/report 4
 ```
 
 ## Dependencies
@@ -62,3 +82,4 @@ read-pdfs/
 [`pymupdf4llm`](https://github.com/pymupdf/pymupdf4llm) (structured Markdown) and
 [`pymupdf`](https://github.com/pymupdf/PyMuPDF) (rendering & extraction). Note that
 PyMuPDF is licensed AGPL-3.0 / commercial; review its license before redistributing.
+```
