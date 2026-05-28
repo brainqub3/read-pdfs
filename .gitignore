@@ -1,0 +1,13 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated PDF-workspace artifacts (created next to source PDFs at runtime).
+# Rendered page caches and per-workspace metadata should never be committed.
+pages/
+*@*dpi.png
+manifest.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
