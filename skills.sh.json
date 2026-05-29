@@ -1,0 +1,11 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "PDF tools",
+      "description": "Token-efficient PDF reading for AI agents — convert a PDF once into a Markdown workspace, then render only the pages whose visuals matter.",
+      "skills": ["read-pdfs"]
+    }
+  ]
+}
