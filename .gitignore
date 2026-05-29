@@ -11,6 +11,11 @@ manifest.json
 # Local PDF scratch / test workspaces (not part of the distributed skill)
 PDFs/
 
+# Agent-skill install artifacts (created by running `npx skills add` inside this repo)
+skills-lock.json
+.agents/
+.claude/
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
