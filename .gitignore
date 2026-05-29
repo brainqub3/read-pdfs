@@ -8,6 +8,9 @@ pages/
 *@*dpi.png
 manifest.json
 
+# Local PDF scratch / test workspaces (not part of the distributed skill)
+PDFs/
+
 # OS / editor cruft
 .DS_Store
 Thumbs.db
