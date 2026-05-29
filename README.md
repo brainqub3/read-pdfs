@@ -1,85 +1,77 @@
-# read-pdfs
+# read-pdfs — token-efficient PDF reading skill for Claude
 
-A Claude [Agent Skill](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
-for reading PDFs efficiently. No more burning quota and tokens dumping whole PDFs
-into context.
+A [Claude Agent Skill](https://docs.claude.com/en/docs/agents/skills) that lets Claude read, search, summarize, quote, and extract tables from existing PDFs **without loading the whole file into context**.
 
-## What it does
-
-1. **Ingest once** — converts a PDF into a self-contained workspace folder:
-   structured Markdown (text, headings, tables) plus the original PDF and a
-   `manifest.json`.
-2. **Placeholders, not pixels** — every image, figure, chart, or diagram becomes
-   a small page-anchored placeholder (`🖼 [[fig:p4:1]]`) instead of being embedded.
-3. **Render on demand** — when a visual actually needs to be seen, only that one
-   page is rendered to a PNG.
-
-Token cost then scales with *what you look at*, not with the size of the PDF.
-
-## Repository layout
-
-The skill lives under `.claude/skills/read-pdfs/` so it is discovered as a
-project-scoped skill:
-
-```
-read-pdfs/                              # repo root
-├── README.md
-├── LICENSE
-└── .claude/
-    └── skills/
-        └── read-pdfs/
-            ├── SKILL.md                # skill instructions + frontmatter
-            ├── requirements.txt
-            ├── scripts/
-            │   ├── pdf_to_markdown.py  # PDF -> Markdown workspace + placeholders
-            │   └── render_page.py      # render specific page(s) to PNG on demand
-            ├── references/
-            │   ├── placeholders.md     # placeholder/token format + figure index
-            │   └── conversion-internals.md
-            └── evals/
-                ├── evals.json          # test scenarios
-                └── fixtures/           # runnable sample.pdf (+ generator)
-```
+One command builds a token-light workspace per PDF, reads the cheap Markdown, and only renders the page(s) whose visuals matter.
 
 ## Install
 
-Make Claude discover the skill in either scope:
-
-- **Project scope** — open this repo (or any project that contains this
-  `.claude/` folder) in Claude Code; skills under `.claude/skills/` are
-  auto-discovered.
-- **Global scope** — copy the skill folder into your user skills directory:
-
-  ```bash
-  # macOS / Linux
-  cp -r .claude/skills/read-pdfs ~/.claude/skills/
-  # Windows: copy .claude\skills\read-pdfs into C:\Users\<you>\.claude\skills\
-  ```
-
-Then install the Python dependencies:
+Install into any Agent Skills–compatible tool (Claude Code, etc.) via the [skills.sh](https://www.skills.sh) CLI:
 
 ```bash
-pip install -r .claude/skills/read-pdfs/requirements.txt
+npx skills add john-adeojo/read-pdfs
 ```
 
-## Use
+This copies the skill into your `.claude/skills/` directory. You can also clone this repo and run the scripts directly (see **Quick start**).
 
-In Claude, just ask to read/summarize/analyze a PDF and the skill triggers. To run
-the scripts directly:
+## The problem
+
+A PDF dropped straight into context is expensive — often tens of thousands of tokens, much of it images you may not even need. This skill makes PDF reading **token-proportional to what you actually look at**.
+
+## How it works
+
+1. **Ingest once** — `pdf_to_markdown.py` converts the PDF into a workspace folder: the original, a Markdown rendering, and a `manifest.json`.
+2. **Read the Markdown** — text, headings, and tables are extracted; images become lightweight placeholders.
+3. **Render on demand** — only when a visual actually matters, render that single page to PNG and read it.
+
+See [`skills/read-pdfs/SKILL.md`](skills/read-pdfs/SKILL.md) for the full skill instructions.
+
+## Repository layout
+
+```
+read-pdfs/
+├── skills/
+│   └── read-pdfs/              # canonical skill (what `npx skills add` installs)
+│       ├── SKILL.md            # the skill definition (instructions for Claude)
+│       ├── requirements.txt    # Python deps: pymupdf4llm, pymupdf
+│       ├── scripts/
+│       │   ├── pdf_to_markdown.py   # PDF → Markdown workspace
+│       │   └── render_page.py       # render selected page(s) → PNG
+│       ├── references/
+│       │   ├── placeholders.md
+│       │   └── conversion-internals.md
+│       └── evals/
+│           ├── evals.json
+│           └── fixtures/
+│               ├── make_sample_pdf.py
+│               └── sample.pdf
+├── .claude/
+│   └── skills/
+│       └── read-pdfs/          # identical mirror, so the skill auto-loads when
+│                               # using Claude Code inside this repo
+└── README.md
+```
+
+> Both copies are identical. `skills/read-pdfs/` follows the skills.sh layout convention; `.claude/skills/read-pdfs/` is the standard Claude Code project location.
+
+## Quick start
 
 ```bash
-# 1. Convert a PDF into a workspace folder (report/ next to the PDF)
-python .claude/skills/read-pdfs/scripts/pdf_to_markdown.py path/to/report.pdf
+# 1. Install deps
+pip install -r skills/read-pdfs/requirements.txt
 
-# 2. Read report/report.md (text + figure index + placeholders)
+# 2. Convert a PDF into a workspace
+python skills/read-pdfs/scripts/pdf_to_markdown.py "path/to/report.pdf"
 
-# 3. Render a page only when you must see a visual, then open the PNG
-python .claude/skills/read-pdfs/scripts/render_page.py path/to/report 4
+# 3. Read the generated .md, render pages as needed
+python skills/read-pdfs/scripts/render_page.py "path/to/report" 4
 ```
 
-## Dependencies
+## Requirements
 
-[`pymupdf4llm`](https://github.com/pymupdf/pymupdf4llm) (structured Markdown) and
-[`pymupdf`](https://github.com/pymupdf/PyMuPDF) (rendering & extraction). Note that
-PyMuPDF is licensed AGPL-3.0 / commercial; review its license before redistributing.
-```
+- Python 3.8+
+- `pymupdf4llm` and `pymupdf` (installed via `requirements.txt`)
+
+## License
+
+MIT © Brainqub3 — see [LICENSE](LICENSE)
